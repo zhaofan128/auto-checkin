@@ -2,16 +2,16 @@
   "account_key": "dgb:default",
   "account_label": "dgb",
   "generation": 0,
-  "last_checkin_status": "success",
+  "last_checkin_status": "already_checked",
   "last_error_type": null,
   "last_points_current": 237485391,
-  "last_points_gained": 19811365,
-  "last_points_source": "api_field",
+  "last_points_gained": null,
+  "last_points_source": "api_unavailable",
   "last_points_unit": "quota",
-  "last_run_id": "20261129T110640-6af3d2",
-  "last_success_at": "2026-11-29T03:07:18+00:00",
+  "last_run_id": "20261129T164255-8fa677",
+  "last_success_at": "2026-11-29T08:43:21+00:00",
   "platform": "dgb",
   "schema_version": 1,
   "secret_version": null,
-  "updated_at": "2026-11-29T03:07:18+00:00"
+  "updated_at": "2026-11-29T08:43:21+00:00"
 }
