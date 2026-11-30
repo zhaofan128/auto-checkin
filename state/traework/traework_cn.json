@@ -1,17 +1,17 @@
 {
   "account_key": "traework:cn",
   "account_label": "traework",
-  "generation": 24,
-  "last_checkin_status": "success",
+  "generation": 25,
+  "last_checkin_status": "already_checked",
   "last_error_type": null,
   "last_points_current": 100,
   "last_points_gained": null,
   "last_points_source": "api_unavailable",
   "last_points_unit": "credits",
-  "last_run_id": "20261130T113346-680734",
-  "last_success_at": "2026-11-30T03:34:03+00:00",
+  "last_run_id": "20261130T175059-e29d49",
+  "last_success_at": "2026-11-30T09:51:14+00:00",
   "platform": "traework",
   "schema_version": 1,
-  "secret_version": "2026-11-30T03:34:01Z",
-  "updated_at": "2026-11-30T03:34:03+00:00"
+  "secret_version": "2026-11-30T09:51:13Z",
+  "updated_at": "2026-11-30T09:51:14+00:00"
 }
