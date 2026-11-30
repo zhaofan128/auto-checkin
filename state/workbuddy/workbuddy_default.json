@@ -1,17 +1,17 @@
 {
   "account_key": "workbuddy:default",
   "account_label": "workbuddy",
-  "generation": 25,
-  "last_checkin_status": "already_checked",
+  "generation": 26,
+  "last_checkin_status": "success",
   "last_error_type": null,
   "last_points_current": 4300,
-  "last_points_gained": null,
-  "last_points_source": "api_unavailable",
+  "last_points_gained": 100,
+  "last_points_source": "api_field",
   "last_points_unit": "credits",
-  "last_run_id": "20261130T175059-e29d49",
-  "last_success_at": "2026-11-30T09:51:10+00:00",
+  "last_run_id": "20261201T011922-504589",
+  "last_success_at": "2026-11-30T17:19:33+00:00",
   "platform": "workbuddy",
   "schema_version": 1,
-  "secret_version": "2026-11-30T09:51:05Z",
-  "updated_at": "2026-11-30T09:51:10+00:00"
+  "secret_version": "2026-11-30T17:19:26Z",
+  "updated_at": "2026-11-30T17:19:33+00:00"
 }
