@@ -8,10 +8,10 @@
   "last_points_gained": null,
   "last_points_source": "api_unavailable",
   "last_points_unit": "quota",
-  "last_run_id": "20261202T182043-0e5e80",
-  "last_success_at": "2026-12-02T10:21:09+00:00",
+  "last_run_id": "20261202T230031-d25f0d",
+  "last_success_at": "2026-12-02T15:00:32+00:00",
   "platform": "benst",
   "schema_version": 1,
   "secret_version": null,
-  "updated_at": "2026-12-02T10:21:09+00:00"
+  "updated_at": "2026-12-02T15:00:32+00:00"
 }
