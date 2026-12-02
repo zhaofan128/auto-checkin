@@ -3,7 +3,7 @@
 统一的 AI 站点自动签到项目。本仓库是合并后的宿主仓库：
 
 - 原 `auto-checkin`：WorkBuddy、TraeWork CN、Qoder CN、Qoder Global、MiniMax Code、LobsterAI
-- 原 `kk-auto-checkin`：KK、DGB、AIAIAI、帮帮程序员、可萌、SeekAI、BENST
+- 原 `kk-auto-checkin`：星流（原暮色公益 KK）、DGB、AIAIAI、帮帮程序员、可萌、SeekAI、BENST
 
 合并后共用一套 Python core、账户注册表、日志规范和平台适配器。最终目标是单一项目根、单一主入口、单一调度；当前迁移状态见下文“迁移状态”。
 
@@ -11,20 +11,22 @@
 
 | 指标 | 值 |
 |---|---|
-| 账户目标 | 13 |
-| 平台适配器 | 12（Qoder 一个模块，CN/Global 两个账户） |
+| 账户目标 | 13（Python 12 + Node 1） |
+| 平台适配器 | 12 Python + 1 Node（Qoder 一个模块，CN/Global 两个账户） |
 | 已验证（verified） | 11 |
 | 受 Secret 阻塞（blocked_no_secret） | 2：Qoder CN/Global（账号资格/桌面设备身份） |
-| 测试 | 100 通过 |
-| 运行时 | Python 3.12 |
+| 测试 | 104 通过 |
+| 运行时 | Python 3.12 + Node 20 |
 | 旧 kk 仓库 | 定时任务已停用，仓库保留待归档 |
 
-- KK 的 Playwright 浏览器 fallback 已在 GitHub Actions 中真实通过 Turnstile：`solved`，2 次点击，无需人工 token。
+- **2026-12-02 迁移**：暮色公益 `kk.xjidjjdj.xyz` 已迁移到 `ai.musecz.xyz`（星流），旧 KK 平台已从 Python 注册表移除。新站签到在「公益钱包」：`GET /api/welfare/checkin/status`、`POST /api/welfare/checkin?turnstile=...`，登录与签到都需要 Turnstile。
+- 由于 Python Playwright 1.61 在数据中心 IP 下无法通过新站 Turnstile，新站由 `scripts/musec-checkin.js`（Node Playwright 1.65）在 workflow 中独立执行，账号沿用 `CHECKIN_USERNAME` / `CHECKIN_PASSWORD`，结果写入 `history/musec.log`。
+- 新站签到金额随连续天数增长：今日 $2.00，次日 $3.00。
 - SeekAI 在更新 `SEEKAI_TOKEN` 后，同一浏览器 fallback 也真实通过：`solved`，2 次点击，无需人工 Turnstile token。
 - Qoder CN/Global 的 usage 已修复（1433 / 771），但 campaigns 只有 `VIEW_DETAILS`，没有 `CLAIM_BENEFIT`。
 - Qoder CN 的 PAT 可正常换取 job token，但账户类型是 `personal_standard`；官方每日 100 Credits 仅对 Pro 试用/个人付费开放，因此当前账号不满足资格。
 - Qoder Global 仍需桌面设备身份并确认账号资格。
-- `SEEKAI_TURNSTILE_TOKEN` / `KK_TURNSTILE_TOKEN` 只是可选应急覆盖，不是默认必需。
+- `SEEKAI_TURNSTILE_TOKEN` 只是可选应急覆盖，不是默认必需。
 - 旧 kk 仓库的定时任务已停用；仓库保留用于回滚，主 workflow 跑完一个自然周期后归档。
 
 完整逐行状态与真实脱敏事件：

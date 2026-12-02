@@ -3,6 +3,7 @@ __pycache__/
 .env
 *.log
 !history/run.log
+!history/musec.log
 !history/archive/**/run.log
 !history/archive/host-run-detailed-*.log
 .probe/

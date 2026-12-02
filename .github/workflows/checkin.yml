@@ -51,11 +51,17 @@ jobs:
         with:
           python-version: '3.12'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
       - name: Install browser runtime
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
           python -m playwright install --with-deps chromium
+          npm ci
 
       - name: Run unified check-in
         env:
@@ -117,6 +123,16 @@ jobs:
           fi
           xvfb-run -a python -m src.main "${ARGS[@]}"
 
+      - name: Run musec welfare check-in (Node + Turnstile)
+        if: always()
+        env:
+          CHECKIN_USERNAME: ${{ secrets.CHECKIN_USERNAME }}
+          CHECKIN_PASSWORD: ${{ secrets.CHECKIN_PASSWORD }}
+          CHECKIN_HISTORY_DIR: history
+          KK_HEADLESS: '0'
+          KK_CHANNEL: chrome
+        run: xvfb-run -a node scripts/musec-checkin.js
+
       - name: Upload Turnstile screenshot on failure
         if: failure()
         uses: actions/upload-artifact@v4
@@ -131,6 +147,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           SUMMARY="$(cat history/last-summary.txt 2>/dev/null || true)"
-          git add history/run.log history/events.jsonl history/last-summary.txt state
+          touch history/musec.log
+          git add history/run.log history/events.jsonl history/last-summary.txt history/musec.log state
           git diff --cached --quiet || git commit -m "checkin $(date -u +'%Y-%m-%dT%H:%MZ') ${SUMMARY}"
           git push

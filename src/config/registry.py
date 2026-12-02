@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Iterable
 
 from src.platforms.base import AccountSpec, PlatformAdapter
-from src.platforms.kk import kk_platform
+from src.platforms.lobsterai import lobsterai_platform
 from src.platforms.lobsterai import lobsterai_platform
 from src.platforms.minimax import minimax_platform
 from src.platforms.newapi import newapi_platforms
@@ -67,7 +67,6 @@ def build_default_registry() -> PlatformRegistry:
         qoder_platform(),
         minimax_platform(),
         lobsterai_platform(),
-        kk_platform(),
         *newapi_platforms(),
     ]
     return PlatformRegistry(adapters)

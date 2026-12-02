@@ -1,0 +1,9 @@
+{
+  "name": "auto-checkin-browser-tools",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node Playwright helpers for Turnstile-protected check-ins",
+  "dependencies": {
+    "playwright": "1.65.1"
+  }
+}
