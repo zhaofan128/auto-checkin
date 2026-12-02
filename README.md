@@ -11,13 +11,15 @@
 
 | 指标 | 值 |
 |---|---|
-| 账户目标 | 13（Python 12 + Node 1） |
-| 平台适配器 | 12 Python + 1 Node（Qoder 一个模块，CN/Global 两个账户） |
-| 已验证（verified） | 11 |
+| 账户目标 | 11（Python 10 + Node 1） |
+| 平台适配器 | 10 Python + 1 Node（Qoder 一个模块，CN/Global 两个账户） |
+| 已验证（verified） | 9 |
 | 受 Secret 阻塞（blocked_no_secret） | 2：Qoder CN/Global（账号资格/桌面设备身份） |
-| 测试 | 104 通过 |
+| 测试 | 102 通过 |
 | 运行时 | Python 3.12 + Node 20 |
 | 旧 kk 仓库 | 定时任务已停用，仓库保留待归档 |
+
+- **2026-12-02 移除**：按用户要求移除 DGB 公益站、帮帮程序员。DGB 触发站点 50 个活跃会话上限（30 天 TTL），帮帮源站持续 502。
 
 - **2026-12-02 迁移**：暮色公益 `kk.xjidjjdj.xyz` 已迁移到 `ai.musecz.xyz`（星流），旧 KK 平台已从 Python 注册表移除。新站签到在「公益钱包」：`GET /api/welfare/checkin/status`、`POST /api/welfare/checkin?turnstile=...`，登录与签到都需要 Turnstile。
 - 由于 Python Playwright 1.61 在数据中心 IP 下无法通过新站 Turnstile，新站由 `scripts/musec-checkin.js`（Node Playwright 1.65）在 workflow 中独立执行，账号沿用 `CHECKIN_USERNAME` / `CHECKIN_PASSWORD`，结果写入 `history/musec.log`。

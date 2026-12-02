@@ -4,7 +4,7 @@ from src.browser.playwright_runtime import BrowserCheckinResult
 from src.platforms.newapi import newapi_platforms
 from tests.fakes import FakeHttp, make_context, response
 
-PASSWORD_SITES = ("dgb", "aiaiai", "helpcoder", "kemeng")
+PASSWORD_SITES = ("aiaiai", "kemeng")
 TOKEN_SITES = ("seekai", "benst")
 
 
@@ -151,7 +151,7 @@ def test_seekai_browser_timeout_is_failed(tmp_path, monkeypatch):
 
 
 def test_newapi_already_checked_reads_current_but_not_gained(tmp_path):
-    platform = platform_map()["dgb"]
+    platform = platform_map()["aiaiai"]
     adapter = platform.account_adapter("default")
     http = FakeHttp(handler_for(checked=True))
     ctx = make_context(tmp_path, http, adapter.account, password_env())
@@ -166,7 +166,7 @@ def test_newapi_already_checked_reads_current_but_not_gained(tmp_path):
 
 
 def test_newapi_total_quota_is_not_current_balance(tmp_path):
-    platform = platform_map()["dgb"]
+    platform = platform_map()["aiaiai"]
     adapter = platform.account_adapter("default")
     http = FakeHttp(handler_for(current_data={"total_quota": 9999, "used_quota": 1}))
     ctx = make_context(tmp_path, http, adapter.account, password_env())
@@ -194,7 +194,7 @@ def test_newapi_usage_token_fallback_after_user_self_401(tmp_path):
             return response({"success": False}, 401)
         return response({}, 404)
 
-    platform = platform_map()["dgb"]
+    platform = platform_map()["aiaiai"]
     adapter = platform.account_adapter("default")
     http = FakeHttp(handler)
     ctx = make_context(tmp_path, http, adapter.account, password_env())

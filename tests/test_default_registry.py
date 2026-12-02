@@ -3,10 +3,10 @@ from pathlib import Path
 from src.config.registry import build_default_registry
 
 
-def test_default_registry_has_12_accounts():
+def test_default_registry_has_10_accounts():
     registry = build_default_registry()
     specs = registry.all_specs()
-    assert len(specs) == 12
+    assert len(specs) == 10
     keys = [spec.account_key for spec in specs]
     assert keys == [
         "workbuddy:default",
@@ -15,9 +15,7 @@ def test_default_registry_has_12_accounts():
         "qoder:global",
         "minimax:default",
         "lobsterai:default",
-        "dgb:default",
         "aiaiai:default",
-        "helpcoder:default",
         "kemeng:default",
         "seekai:default",
         "benst:default",
@@ -38,4 +36,4 @@ def test_schedule_profiles_select_expected_accounts():
     registry = build_default_registry()
     assert {spec.account_key for spec in registry.select("quota")} == {"benst:default"}
     assert {spec.account_key for spec in registry.select("qoder")} == {"qoder:cn", "qoder:global"}
-    assert len(registry.select("morning")) == 12
+    assert len(registry.select("morning")) == 10
