@@ -74,6 +74,7 @@ class NewApiAdapter:
     def __init__(self, site: NewApiSite) -> None:
         self.site = site
         self.account = site.account
+        self._last_session: _Session | None = None
 
     def resolve_credentials(self, ctx: AccountContext) -> Credentials:
         if self.site.auth_mode == "token":
@@ -93,7 +94,30 @@ class NewApiAdapter:
         )
 
     def checkin(self, ctx: AccountContext, creds: Credentials) -> CheckinResult:
-        session = self._authenticate(ctx, creds)
+        try:
+            return self._checkin_impl(ctx, creds)
+        finally:
+            self.logout(ctx)
+
+    def _checkin_impl(self, ctx: AccountContext, creds: Credentials) -> CheckinResult:
+        try:
+            session = self._authenticate(ctx, creds)
+        except ApiError as exc:
+            if "HTTP 409" in str(exc):
+                return CheckinResult(
+                    status="skipped",
+                    message="登录会话数已达上限，跳过本次签到",
+                    points=normalize_points(
+                        gained=None,
+                        current=None,
+                        unit="quota",
+                        explicit_source="api_unavailable",
+                        message="登录会话数已达上限",
+                    ),
+                    error_type="session_limit",
+                    skipped_reason="session_limit",
+                )
+            raise
         status_code, status_payload = self._call(
             ctx,
             "GET",
@@ -101,6 +125,23 @@ class NewApiAdapter:
             session=session,
         )
         status_data = as_dict(status_payload.get("data"))
+        status_message = str(
+            status_payload.get("message") or status_payload.get("message_key") or ""
+        )
+        if "签到功能未启用" in status_message or "check-in feature is not enabled" in status_message.lower():
+            return CheckinResult(
+                status="skipped",
+                message="签到功能未启用",
+                points=normalize_points(
+                    gained=None,
+                    current=None,
+                    unit="quota",
+                    explicit_source="api_unavailable",
+                    message="签到功能未启用",
+                ),
+                error_type="checkin_disabled",
+                skipped_reason="checkin_disabled",
+            )
         if status_code != 200 or status_payload.get("success") is not True or not status_data:
             current, current_note = self._current_points(ctx, session)
             points = normalize_points(
@@ -288,11 +329,27 @@ class NewApiAdapter:
             return PointsResult(None, None, "quota", "api_unavailable", note or "当前余额接口不可用")
         return PointsResult(None, current, "quota", "api_field", None)
 
+    def logout(self, ctx: AccountContext) -> None:
+        """密码登录的站点在签到后登出，避免会话数累积触发 AUTH_SESSION_LIMIT。"""
+
+        if self.site.auth_mode != "password":
+            return
+        session = self._last_session
+        self._last_session = None
+        if session is None:
+            return
+        try:
+            self._call(ctx, "POST", self.site.base_url + "/api/user/logout", session=session)
+        except Exception:
+            pass
+
     def _authenticate(self, ctx: AccountContext, creds: Credentials) -> _Session:
         if self.site.auth_mode == "token":
             if not creds.raw:
                 raise SecretMissing(f"{self.site.site_code} token 为空")
-            return _Session(token=creds.raw)
+            session = _Session(token=creds.raw)
+            self._last_session = session
+            return session
         password = ctx.secrets.resolve_password(self.site.site_code.upper())
         if password is None:
             raise SecretMissing(f"缺少 {self.site.site_code} 用户名/密码 Secret 键")
@@ -313,7 +370,9 @@ class NewApiAdapter:
         user_id = str(user.get("id") or "")
         if response.status != 200 or payload.get("success") is False or (not token and not cookies):
             raise ApiError(f"{self.site.platform_name} 登录失败: HTTP {response.status}")
-        return _Session(token=token, cookies=cookies, user_id=user_id)
+        session = _Session(token=token, cookies=cookies, user_id=user_id)
+        self._last_session = session
+        return session
 
     def _current_points(
         self,
