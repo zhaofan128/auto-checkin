@@ -1,17 +1,17 @@
 {
   "account_key": "chatglm:default",
   "account_label": "chatglm",
-  "generation": 1,
+  "generation": 2,
   "last_checkin_status": "already_checked",
   "last_error_type": null,
   "last_points_current": 1610.23,
   "last_points_gained": null,
   "last_points_source": "api_field",
   "last_points_unit": "积分",
-  "last_run_id": "20261203T200151-5d18ba",
-  "last_success_at": "2026-12-03T12:01:59+00:00",
+  "last_run_id": "20261203T200343-96a5d0",
+  "last_success_at": "2026-12-03T12:03:51+00:00",
   "platform": "chatglm",
   "schema_version": 1,
-  "secret_version": "2026-12-03T12:01:55Z",
-  "updated_at": "2026-12-03T12:01:59+00:00"
+  "secret_version": "2026-12-03T12:03:46Z",
+  "updated_at": "2026-12-03T12:03:51+00:00"
 }
