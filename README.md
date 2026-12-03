@@ -3,7 +3,8 @@
 统一的 AI 站点自动签到项目。本仓库是合并后的宿主仓库：
 
 - 原 `auto-checkin`：WorkBuddy、TraeWork CN、Qoder CN、Qoder Global、MiniMax Code、LobsterAI
-- 原 `kk-auto-checkin`：星流（原暮色公益 KK）、DGB、AIAIAI、帮帮程序员、可萌、SeekAI、BENST
+- 原 `kk-auto-checkin`：星流（原暮色公益 KK）、AIAIAI、可萌、SeekAI、BENST
+- 2026-12-03 新增：智谱清言（App 每日登录积分，200 积分/天）
 
 合并后共用一套 Python core、账户注册表、日志规范和平台适配器。最终目标是单一项目根、单一主入口、单一调度；当前迁移状态见下文“迁移状态”。
 
@@ -11,11 +12,11 @@
 
 | 指标 | 值 |
 |---|---|
-| 账户目标 | 11（Python 10 + Node 1） |
-| 平台适配器 | 10 Python + 1 Node（Qoder 一个模块，CN/Global 两个账户） |
-| 已验证（verified） | 9 |
+| 账户目标 | 12（Python 11 + Node 1） |
+| 平台适配器 | 11 Python + 1 Node（Qoder 一个模块，CN/Global 两个账户） |
+| 已验证（verified） | 10 |
 | 受 Secret 阻塞（blocked_no_secret） | 2：Qoder CN/Global（账号资格/桌面设备身份） |
-| 测试 | 102 通过 |
+| 测试 | 106 通过 |
 | 运行时 | Python 3.12 + Node 20 |
 | 旧 kk 仓库 | 定时任务已停用，仓库保留待归档 |
 
@@ -83,17 +84,16 @@ src/
 | Qoder Global | blocked_no_secret | null | 771 | api_field |
 | MiniMax Code | verified | 400 | null | api_unavailable |
 | LobsterAI | verified | 100 | null | api_unavailable |
-| DGB | verified | null | 112238913 | api_unavailable |
+| 智谱清言 | verified | 200 | 1610.23 | api_field |
 | AIAIAI | verified | null | 38636 | api_unavailable |
-| 帮帮程序员 | verified | null | 160000000 | api_unavailable |
 | 可萌 | verified | null | 1008044 | api_unavailable |
 | BENST | verified | null | 773199 | api_unavailable |
 | SeekAI | verified | null | 18999999 | api_unavailable |
-| KK | verified | null | 997759 | api_unavailable |
 
 说明：
 
-- DGB/AIAIAI/帮帮程序员/可萌/BENST/SeekAI/KK 当天均为 `already_checked`，所以 `points_gained=null`，当前余额来自真实接口。
+- AIAIAI/可萌/BENST/SeekAI 当天均为 `already_checked`，所以 `points_gained=null`，当前余额来自真实接口。
+- 智谱清言 2026-12-03 首次调用返回 `status=0`、`score=200.00`，当前余额取自用户信息 `member_info.left_score`。
 - 拿不到当前总额时写 `null`，没有用 0 或猜测值。
 - New-API 的 `total_quota` 是累计值，禁止当作当前余额；当前余额优先取 `/api/user/self`、`/api/data/self`，再尝试 `/api/usage/token/`。
 
@@ -168,11 +168,14 @@ CHECKIN_USERNAME
 CHECKIN_PASSWORD
 SEEKAI_TOKEN
 BENST_TOKEN
+CHECKIN_CHATGLM_TOKEN
+CHECKIN_CHATGLM_REFRESH_TOKEN
 GH_PAT
 ```
 
 - `GH_PAT` 需要可写 Secrets，用于 WorkBuddy/TraeWork/Qoder CN/MiniMax/LobsterAI 的滚动令牌写回。
 - 没有 `GH_PAT` 写权限时，滚动账户返回 `skipped`，`skipped_reason=secret_writeback_unavailable`。
+- 智谱清言签到走 App 的会员接口 `POST /chatglm/member-api/member/daily_login_score`：`status=0` 表示领取成功，`10001` 表示今日已领取。`CHECKIN_CHATGLM_TOKEN` 是 24 小时有效的 access token；`CHECKIN_CHATGLM_REFRESH_TOKEN` 可选，配置后会自动续期并把新 token 写回 Secret。
 - SeekAI 账号通过 GitHub 注册，签到使用 `SEEKAI_TOKEN`，不参与 `CHECKIN_USERNAME` / `CHECKIN_PASSWORD` 回退；浏览器 fallback 负责 Turnstile。
 - `SEEKAI_TOKEN` 在当前真实代码里是静态访问令牌，没有可调用的 refresh 接口；当前宿主令牌已更新并验证。
 - `KK_TOKEN` 可长期使用；KK 的 Turnstile 由浏览器 fallback 自动处理。
@@ -265,8 +268,8 @@ CHECKIN_USERNAME_KEMENG / CHECKIN_PASSWORD_KEMENG
 
 - 13 个账户目标适配器
 - 统一 core：Secret 兼容、状态、锁、刷新单飞、日志、积分、脱敏、重试、限流
-- 100 个测试
-- 11 个账户目标真实签到验证；Qoder CN/Global 已拿到 usage，但 Qoder CN 账号资格不符、Global 缺设备身份
+- 106 个测试
+- 12 个账户目标真实签到验证；Qoder CN/Global 已拿到 usage，但 Qoder CN 账号资格不符、Global 缺设备身份
 - `src/main.py` 单主入口
 - 主 workflow 已切换为单 job，完整跑通 13 个账户目标
 - 旧 kk 历史日志归档与 SHA-256 `META.json`

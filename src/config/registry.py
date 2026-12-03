@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Iterable
 
 from src.platforms.base import AccountSpec, PlatformAdapter
-from src.platforms.lobsterai import lobsterai_platform
+from src.platforms.chatglm import chatglm_platform
 from src.platforms.lobsterai import lobsterai_platform
 from src.platforms.minimax import minimax_platform
 from src.platforms.newapi import newapi_platforms
@@ -59,7 +59,7 @@ def build_registry(adapters: Iterable[PlatformAdapter]) -> PlatformRegistry:
 
 
 def build_default_registry() -> PlatformRegistry:
-    """All 12 adapters / 13 account targets."""
+    """Build the default registry with every platform adapter."""
 
     adapters = [
         workbuddy_platform(),
@@ -68,5 +68,6 @@ def build_default_registry() -> PlatformRegistry:
         minimax_platform(),
         lobsterai_platform(),
         *newapi_platforms(),
+        chatglm_platform(),
     ]
     return PlatformRegistry(adapters)

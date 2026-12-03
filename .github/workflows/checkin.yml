@@ -81,6 +81,8 @@ jobs:
           SEEKAI_TOKEN: ${{ secrets.SEEKAI_TOKEN }}
           SEEKAI_TURNSTILE_TOKEN: ${{ secrets.SEEKAI_TURNSTILE_TOKEN }}
           BENST_TOKEN: ${{ secrets.BENST_TOKEN }}
+          CHECKIN_CHATGLM_TOKEN: ${{ secrets.CHECKIN_CHATGLM_TOKEN }}
+          CHECKIN_CHATGLM_REFRESH_TOKEN: ${{ secrets.CHECKIN_CHATGLM_REFRESH_TOKEN }}
           KK_TURNSTILE_TOKEN: ${{ secrets.KK_TURNSTILE_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
           CHECKIN_GITHUB_REPO: ${{ github.repository }}
