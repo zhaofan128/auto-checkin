@@ -8,10 +8,10 @@
   "last_points_gained": null,
   "last_points_source": "api_unavailable",
   "last_points_unit": "quota",
-  "last_run_id": "20261204T141651-1ab767",
-  "last_success_at": "2026-12-04T06:17:16+00:00",
+  "last_run_id": "20261204T190650-7a2ad4",
+  "last_success_at": "2026-12-04T11:07:22+00:00",
   "platform": "seekai",
   "schema_version": 1,
   "secret_version": null,
-  "updated_at": "2026-12-04T06:17:16+00:00"
+  "updated_at": "2026-12-04T11:07:22+00:00"
 }
