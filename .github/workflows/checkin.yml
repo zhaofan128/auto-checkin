@@ -149,3 +149,11 @@ jobs:
           git add history/run.log history/events.jsonl history/last-summary.txt history/musec.log state
           git diff --cached --quiet || git commit -m "checkin $(date -u +'%Y-%m-%dT%H:%MZ') ${SUMMARY}"
           git push
+
+      - name: Purge jsDelivr history cache
+        if: always()
+        run: |
+          sleep 5
+          for f in events.jsonl run.log musec.log last-summary.txt; do
+            curl -fsS --max-time 20 "https://purge.jsdelivr.net/gh/zhaofan128/auto-checkin@main/history/$f" >/dev/null || true
+          done
