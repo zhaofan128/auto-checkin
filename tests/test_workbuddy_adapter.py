@@ -82,7 +82,7 @@ def test_workbuddy_success_parses_gained_and_current(tmp_path):
     assert result.points is not None
     assert result.points.gained == 100
     assert result.points.current == 1300
-    assert result.points.unit == "credits"
+    assert result.points.unit == "积分"
     assert result.points.source == "api_field"
     assert "travel=traveling" in result.message
     assert "at-123" not in result.message
@@ -114,7 +114,7 @@ def test_workbuddy_already_checked_still_reads_current_points(tmp_path):
     assert result.points.current == 1200
     assert result.points.source == "api_unavailable"
     assert result.points.message == "签到响应未返回本次积分"
-    assert result.points.unit == "credits"
+    assert result.points.unit == "积分"
 
 
 def test_workbuddy_checkin_failure_keeps_current_points(tmp_path):
@@ -270,3 +270,36 @@ def test_workbuddy_dry_run_does_not_claim(tmp_path):
     assert result.skipped_reason == "dry_run"
     assert result.points is not None
     assert result.points.current == 1200
+
+
+def test_workbuddy_prefers_balance_over_total_credits(tmp_path):
+    def handler(method, url):
+        if PLUGIN + REFRESH in url:
+            return response({"code": 0, "data": {"accessToken": "at-123", "refreshToken": "new-rt"}})
+        if BILLING + STATUS in url:
+            return response(
+                {
+                    "code": 0,
+                    "data": {
+                        "today_checked_in": True,
+                        "total_credits": 4800,
+                        "balance": 2308.16,
+                    },
+                }
+            )
+        if TRAVEL + T_STATUS in url:
+            return response({"code": 0, "data": {"state": "traveling"}})
+        return response({"code": 404}, 404)
+
+    http = FakeHttp(handler)
+    ctx = make_ctx(tmp_path, http)
+    adapter = WorkBuddyAdapter()
+    creds = adapter.resolve_credentials(ctx)
+    adapter.refresh(ctx, creds)
+
+    result = adapter.checkin(ctx, creds)
+
+    assert result.status == "already_checked"
+    assert result.points is not None
+    assert result.points.current == 2308.16
+    assert result.points.unit == "积分"

@@ -64,6 +64,17 @@ def _first_number(*values: Any) -> int | float | None:
     return None
 
 
+def _current_credits(data: Mapping[str, Any]) -> int | float | None:
+    """Prefer the spendable balance over the cumulative total."""
+    return _first_number(
+        data.get("balance"),
+        data.get("points"),
+        data.get("credit_balance"),
+        data.get("score"),
+        data.get("total_credits"),
+    )
+
+
 class WorkBuddyAdapter:
     def __init__(self, account: AccountRef = WORKBUDDY_ACCOUNT) -> None:
         self.account = account
@@ -121,8 +132,8 @@ class WorkBuddyAdapter:
             )
 
         checked = status_data.get("today_checked_in") is True
-        prior_current = _first_number(status_data.get("total_credits"), status_data.get("balance"))
-        unit = "credits" if prior_current is not None else None
+        prior_current = _current_credits(status_data)
+        unit = "积分" if prior_current is not None else None
 
         if ctx.dry_run:
             points = normalize_points(
@@ -172,11 +183,8 @@ class WorkBuddyAdapter:
         code = str(claim_payload.get("code", ""))
         message = str(claim_payload.get("msg") or claim_payload.get("message") or "")
         success_flag = claim_payload.get("success")
-        current_after = _first_number(
-            claim_data.get("total_credits"),
-            claim_data.get("balance"),
-        )
-        unit = "credits" if (current_after is not None or prior_current is not None) else None
+        current_after = _current_credits(claim_data)
+        unit = "积分" if (current_after is not None or prior_current is not None) else None
 
         if code == "10001" or "已签到" in message or "今天已签到" in message:
             travel = self._travel_suffix(ctx, access_token)
@@ -201,14 +209,14 @@ class WorkBuddyAdapter:
                 points = normalize_points(
                     gained=gained,
                     current=current,
-                    unit="credits",
+                    unit="积分",
                 )
             elif current_after is not None and prior_current is not None:
                 points = normalize_points(
                     gained=None,
                     current=current_after,
                     current_before=prior_current,
-                    unit="credits",
+                    unit="积分",
                 )
             else:
                 points = normalize_points(

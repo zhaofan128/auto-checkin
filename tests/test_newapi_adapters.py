@@ -2,6 +2,8 @@ import pytest
 
 from src.browser.playwright_runtime import BrowserCheckinResult
 from src.platforms.newapi import newapi_platforms
+from src.platforms.newapi.sites.aiaiai import aiaiai_platform
+from src.platforms.newapi.sites.kemeng import kemeng_platform
 from tests.fakes import FakeHttp, make_context, response
 
 PASSWORD_SITES = ("aiaiai", "kemeng")
@@ -9,7 +11,8 @@ TOKEN_SITES = ("seekai", "benst")
 
 
 def platform_map():
-    return {platform.platform: platform for platform in newapi_platforms()}
+    platforms = [aiaiai_platform(), kemeng_platform(), *newapi_platforms()]
+    return {platform.platform: platform for platform in platforms}
 
 
 def password_env() -> dict[str, str]:

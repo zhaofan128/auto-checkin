@@ -13,11 +13,6 @@ on:
           - qoder_global
           - minimax
           - lobsterai
-          - kk
-          - dgb
-          - aiaiai
-          - helpcoder
-          - kemeng
           - seekai
           - benst
         default: workbuddy

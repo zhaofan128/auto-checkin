@@ -11,8 +11,6 @@ from .sites import (
 
 def newapi_platforms():
     return [
-        aiaiai_platform(),
-        kemeng_platform(),
         seekai_platform(),
         benst_platform(),
     ]

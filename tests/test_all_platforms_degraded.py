@@ -11,7 +11,7 @@ from src.core.secrets import SecretResolver
 from src.core.state import AccountStateStore
 
 
-def test_all_11_accounts_degrade_without_secrets(tmp_path: Path):
+def test_all_9_accounts_degrade_without_secrets(tmp_path: Path):
     registry = build_default_registry()
     secrets = SecretResolver({})
     github = NullGitHubSecrets()
@@ -29,13 +29,13 @@ def test_all_11_accounts_degrade_without_secrets(tmp_path: Path):
 
     report = runner.run(profile="manual")
 
-    assert len(report.results) == 11
-    assert report.counts["skipped"] == 11
+    assert len(report.results) == 9
+    assert report.counts["skipped"] == 9
     assert report.counts["success"] == 0
-    assert report.skipped_reasons == {"secret_missing": 11}
+    assert report.skipped_reasons == {"secret_missing": 9}
 
     events = logger.read_events()
-    assert len(events) == 11
+    assert len(events) == 9
     for event in events:
         assert event["checkin_status"] == "skipped"
         assert event["points_gained"] is None
@@ -45,5 +45,5 @@ def test_all_11_accounts_degrade_without_secrets(tmp_path: Path):
 
     text = (tmp_path / "history" / "run.log").read_text(encoding="utf-8")
     assert len(text.splitlines()) == 1
-    assert text.count(":跳过") == 11
-    assert len(list((tmp_path / "state").rglob("*.json"))) == 11
+    assert text.count(":跳过") == 9
+    assert len(list((tmp_path / "state").rglob("*.json"))) == 9
