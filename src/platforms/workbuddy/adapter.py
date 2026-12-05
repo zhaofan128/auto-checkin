@@ -16,7 +16,6 @@ REFRESH = "/v2/plugin/auth/token/refresh"
 BILLING = "https://www.codebuddy.cn/v2"
 STATUS = "/billing/meter/checkin-activity-status"
 CHECKIN = "/billing/meter/daily-checkin"
-BILLING_ACCOUNT = "/billing/pay/get-billing-account-inner"
 TRAVEL = "https://www.workbuddy.cn"
 T_STATUS = "/activity/growth/buddy/travel/status"
 T_CONFIG = "/activity/growth/buddy/travel/config"
@@ -74,40 +73,6 @@ def _current_credits(data: Mapping[str, Any]) -> int | float | None:
         data.get("score"),
         data.get("total_credits"),
     )
-
-
-def _find_balance(data: Any, depth: int = 0) -> int | float | None:
-    if depth > 3:
-        return None
-    if isinstance(data, (int, float)) and not isinstance(data, bool):
-        return data
-    if isinstance(data, list):
-        for item in data:
-            found = _find_balance(item, depth + 1)
-            if found is not None:
-                return found
-        return None
-    if not isinstance(data, dict):
-        return None
-    for key in (
-        "balance",
-        "available",
-        "available_credit",
-        "remaining_credit",
-        "credit_balance",
-        "total_available",
-        "points",
-        "score",
-    ):
-        value = data.get(key)
-        if isinstance(value, (int, float)) and not isinstance(value, bool):
-            return value
-    for value in data.values():
-        if isinstance(value, (dict, list)):
-            found = _find_balance(value, depth + 1)
-            if found is not None:
-                return found
-    return None
 
 
 class WorkBuddyAdapter:
@@ -168,9 +133,6 @@ class WorkBuddyAdapter:
 
         checked = status_data.get("today_checked_in") is True
         prior_current = _current_credits(status_data)
-        billing_current = self._billing_balance(ctx, access_token)
-        if billing_current is not None:
-            prior_current = billing_current
         unit = "积分" if prior_current is not None else None
 
         if ctx.dry_run:
@@ -222,9 +184,6 @@ class WorkBuddyAdapter:
         message = str(claim_payload.get("msg") or claim_payload.get("message") or "")
         success_flag = claim_payload.get("success")
         current_after = _current_credits(claim_data)
-        billing_after = self._billing_balance(ctx, access_token)
-        if billing_after is not None:
-            current_after = billing_after
         unit = "积分" if (current_after is not None or prior_current is not None) else None
 
         if code == "10001" or "已签到" in message or "今天已签到" in message:
@@ -299,25 +258,6 @@ class WorkBuddyAdapter:
             source="api_unavailable",
             message="WorkBuddy 积分在签到响应中解析",
         )
-
-    def _billing_balance(self, ctx: AccountContext, access_token: str) -> int | float | None:
-        for method in ("GET", "POST"):
-            try:
-                status, body = self._request(
-                    ctx,
-                    method,
-                    BILLING + BILLING_ACCOUNT,
-                    headers=self._auth(access_token),
-                    json_body={} if method == "POST" else None,
-                )
-            except Exception:  # noqa: BLE001 - points probe must not fail check-in
-                continue
-            payload = _as_dict(body)
-            if status == 200 and payload.get("code") in (0, "0", None):
-                value = _find_balance(_as_dict(payload.get("data")))
-                if value is not None:
-                    return value
-        return None
 
     def _travel_suffix(self, ctx: AccountContext, access_token: str) -> str:
         try:
