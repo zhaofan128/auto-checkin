@@ -5,6 +5,9 @@ from src.platforms.chatglm.adapter import (
     CHATGLM_ACCOUNT,
     DAILY_LOGIN_URL,
     REFRESH_URL,
+    TASK_CENTER_URL,
+    TASK_CLICK_URL,
+    TASK_COMPLETE_URL,
     USER_INFO_URL,
     ChatGLMAdapter,
 )
@@ -91,6 +94,66 @@ def test_chatglm_expired_without_refresh_token_fails(tmp_path):
 
     assert result.status == "failed"
     assert result.error_type == "auth_expired"
+
+
+def test_chatglm_daily_tasks_award_points(tmp_path):
+    def handler(method, url, **kwargs):
+        if url == DAILY_LOGIN_URL:
+            return response({"status": 10001, "message": "今日已领取"})
+        if url == USER_INFO_URL:
+            return response(
+                {"status": 0, "result": {"member_info": {"left_score": "7110.23"}}}
+            )
+        if url == TASK_CENTER_URL:
+            return response(
+                {
+                    "status": 0,
+                    "result": {
+                        "user_info": {"points_balance": "7110.23"},
+                        "categories": [
+                            {
+                                "code": "daily",
+                                "tasks": [
+                                    {"task_id": "t1", "title": "与伙伴对话", "status": 1},
+                                    {"task_id": "t2", "title": "与群聊对话", "status": 1},
+                                ],
+                            },
+                            {
+                                "code": "newbie",
+                                "tasks": [
+                                    {"task_id": "n1", "title": "新手任务", "status": 1}
+                                ],
+                            },
+                        ],
+                    },
+                }
+            )
+        if url == TASK_CLICK_URL:
+            return response({"status": 0})
+        if url == TASK_COMPLETE_URL:
+            return response(
+                {
+                    "status": 0,
+                    "result": {
+                        "reward": {"points_awarded": 500},
+                        "user_info": {"points_balance": "7610.23"},
+                    },
+                }
+            )
+        return response({}, 404)
+
+    http = FakeHttp(handler)
+    ctx = make_context(tmp_path, http, CHATGLM_ACCOUNT, chatglm_env())
+    adapter = ChatGLMAdapter()
+    creds = adapter.resolve_credentials(ctx)
+    result = adapter.checkin(ctx, creds)
+
+    assert result.status == "success"
+    assert result.points is not None
+    assert result.points.gained == 1000
+    assert result.points.current == 7610.23
+    assert "每日任务 +1000" in result.message
+    assert http.calls.count(("POST", TASK_COMPLETE_URL)) == 2
 
 
 def test_chatglm_refresh_rotates_and_caches_tokens(tmp_path):

@@ -4,7 +4,7 @@
 
 - 原 `auto-checkin`：WorkBuddy、TraeWork CN、Qoder CN、Qoder Global、MiniMax Code、LobsterAI
 - 原 `kk-auto-checkin`：星流（原暮色公益 KK）、AIAIAI、可萌、SeekAI、BENST
-- 2026-12-03 新增：智谱清言（App 每日登录积分，200 积分/天）
+- 2026-12-03 新增：智谱清言（App 每日登录积分 200 + 每日任务 1000）
 
 合并后共用一套 Python core、账户注册表、日志规范和平台适配器。最终目标是单一项目根、单一主入口、单一调度；当前迁移状态见下文“迁移状态”。
 
@@ -16,7 +16,7 @@
 | 平台适配器 | 11 Python + 1 Node（Qoder 一个模块，CN/Global 两个账户） |
 | 已验证（verified） | 10 |
 | 受 Secret 阻塞（blocked_no_secret） | 2：Qoder CN/Global（账号资格/桌面设备身份） |
-| 测试 | 106 通过 |
+| 测试 | 107 通过 |
 | 运行时 | Python 3.12 + Node 20 |
 | 旧 kk 仓库 | 定时任务已停用，仓库保留待归档 |
 
@@ -175,7 +175,8 @@ GH_PAT
 
 - `GH_PAT` 需要可写 Secrets，用于 WorkBuddy/TraeWork/Qoder CN/MiniMax/LobsterAI 的滚动令牌写回。
 - 没有 `GH_PAT` 写权限时，滚动账户返回 `skipped`，`skipped_reason=secret_writeback_unavailable`。
-- 智谱清言签到走 App 的会员接口 `POST /chatglm/member-api/member/daily_login_score`：`status=0` 表示领取成功，`10001` 表示今日已领取。`CHECKIN_CHATGLM_TOKEN` 是 24 小时有效的 access token；`CHECKIN_CHATGLM_REFRESH_TOKEN` 可选，配置后会自动续期并把新 token 写回 Secret。
+- 智谱清言签到走 App 的会员接口 `POST /chatglm/member-api/member/daily_login_score`：`status=0` 表示领取成功，`10001` 表示今日已领取。随后读取 `GET /chatglm/agent-api/task/center`，对 `daily` 分类里未完成的任务调用 `POST /chatglm/agent-api/task/complete`，每日两个对话任务各 500 积分，凌晨 00:00 (UTC+8) 刷新。
+- `CHECKIN_CHATGLM_TOKEN` 支持两种格式：纯 access token，或 JSON `{"token":"...","refresh_token":"..."}`。配置 refresh token 后，每次运行会先续期，并把新的 JSON 写回 Secret；access token 24 小时有效。平台返回的 refresh token 固定约 180 天、不会轮换，到期前需要重新登录一次（适配器会在剩余 30 天时把提醒写进运行消息）。
 - SeekAI 账号通过 GitHub 注册，签到使用 `SEEKAI_TOKEN`，不参与 `CHECKIN_USERNAME` / `CHECKIN_PASSWORD` 回退；浏览器 fallback 负责 Turnstile。
 - `SEEKAI_TOKEN` 在当前真实代码里是静态访问令牌，没有可调用的 refresh 接口；当前宿主令牌已更新并验证。
 - `KK_TOKEN` 可长期使用；KK 的 Turnstile 由浏览器 fallback 自动处理。
@@ -268,7 +269,7 @@ CHECKIN_USERNAME_KEMENG / CHECKIN_PASSWORD_KEMENG
 
 - 13 个账户目标适配器
 - 统一 core：Secret 兼容、状态、锁、刷新单飞、日志、积分、脱敏、重试、限流
-- 106 个测试
+- 107 个测试
 - 12 个账户目标真实签到验证；Qoder CN/Global 已拿到 usage，但 Qoder CN 账号资格不符、Global 缺设备身份
 - `src/main.py` 单主入口
 - 主 workflow 已切换为单 job，完整跑通 13 个账户目标
