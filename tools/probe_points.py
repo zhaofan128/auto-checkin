@@ -33,6 +33,31 @@ SAFE_GETS = (
     "/v2/activity/growth/buddy/travel/status",
     "/activity/growth/buddy/travel/status",
     "/v2/user/info",
+
+    "/v2/billing/meter/usage-summary",
+    "/v2/billing/meter/usage/detail",
+    "/v2/billing/meter/summary",
+    "/v2/billing/meter/credit",
+    "/v2/billing/meter/credits",
+    "/v2/billing/meter/credit-balance",
+    "/v2/billing/meter/credit/balance",
+    "/v2/billing/meter/remaining",
+    "/v2/billing/meter/remaining-credits",
+    "/v2/billing/meter/credit-summary",
+    "/v2/billing/quota",
+    "/v2/billing/subscription",
+    "/v2/billing/subscription/status",
+    "/v2/billing/plan",
+    "/v2/billing/account/info",
+    "/v2/user/account",
+    "/v2/user/profile",
+    "/v2/user/me",
+    "/v2/user/credit",
+    "/v2/user/quota",
+    "/v2/usage",
+    "/v2/usage/summary",
+    "/v2/credits",
+    "/v2/credit/balance",
 )
 SAFE_POSTS = (
     "/v2/billing/meter/checkin-activity-status",
@@ -102,3 +127,5 @@ if __name__ == "__main__":
 # trigger2
 
 # trigger3
+
+# trigger4
