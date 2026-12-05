@@ -83,6 +83,7 @@ jobs:
           BENST_TOKEN: ${{ secrets.BENST_TOKEN }}
           CHECKIN_CHATGLM_TOKEN: ${{ secrets.CHECKIN_CHATGLM_TOKEN }}
           CHECKIN_CHATGLM_REFRESH_TOKEN: ${{ secrets.CHECKIN_CHATGLM_REFRESH_TOKEN }}
+          CHECKIN_CUSTOM_SITES: ${{ secrets.CHECKIN_CUSTOM_SITES }}
           KK_TURNSTILE_TOKEN: ${{ secrets.KK_TURNSTILE_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
           CHECKIN_GITHUB_REPO: ${{ github.repository }}
