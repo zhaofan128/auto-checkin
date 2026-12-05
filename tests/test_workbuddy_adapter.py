@@ -10,6 +10,7 @@ from src.core.state import AccountStateStore
 from src.platforms.base import AccountContext
 from src.platforms.workbuddy.adapter import (
     BILLING,
+    BILLING_ACCOUNT,
     CHECKIN,
     PLUGIN,
     REFRESH,
@@ -287,6 +288,40 @@ def test_workbuddy_prefers_balance_over_total_credits(tmp_path):
                     },
                 }
             )
+        if TRAVEL + T_STATUS in url:
+            return response({"code": 0, "data": {"state": "traveling"}})
+        return response({"code": 404}, 404)
+
+    http = FakeHttp(handler)
+    ctx = make_ctx(tmp_path, http)
+    adapter = WorkBuddyAdapter()
+    creds = adapter.resolve_credentials(ctx)
+    adapter.refresh(ctx, creds)
+
+    result = adapter.checkin(ctx, creds)
+
+    assert result.status == "already_checked"
+    assert result.points is not None
+    assert result.points.current == 2308.16
+    assert result.points.unit == "积分"
+
+
+def test_workbuddy_reads_spendable_balance_from_billing_account(tmp_path):
+    def handler(method, url):
+        if PLUGIN + REFRESH in url:
+            return response({"code": 0, "data": {"accessToken": "at-123", "refreshToken": "new-rt"}})
+        if BILLING + STATUS in url:
+            return response(
+                {
+                    "code": 0,
+                    "data": {
+                        "today_checked_in": True,
+                        "total_credits": 4800,
+                    },
+                }
+            )
+        if BILLING + BILLING_ACCOUNT in url:
+            return response({"code": 0, "data": {"balance": 2308.16}})
         if TRAVEL + T_STATUS in url:
             return response({"code": 0, "data": {"state": "traveling"}})
         return response({"code": 404}, 404)
