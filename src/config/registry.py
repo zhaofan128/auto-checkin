@@ -9,7 +9,6 @@ from typing import Iterable
 
 from src.platforms.base import AccountSpec, PlatformAdapter
 from src.platforms.chatglm import chatglm_platform
-from src.platforms.lobsterai import lobsterai_platform
 from src.platforms.minimax import minimax_platform
 from src.platforms.newapi import newapi_platforms
 from src.platforms.newapi.custom import custom_platforms
@@ -67,7 +66,6 @@ def build_default_registry() -> PlatformRegistry:
         traework_platform(),
         qoder_platform(),
         minimax_platform(),
-        lobsterai_platform(),
         *newapi_platforms(),
         *custom_platforms(),
         chatglm_platform(),

@@ -64,8 +64,8 @@ def test_registry_includes_custom_sites(monkeypatch):
     registry = build_default_registry()
     keys = [spec.account_key for spec in registry.all_specs()]
     assert "custom_demo:default" in keys
-    assert len(keys) == 10
-    assert len(registry.select("morning")) == 10
+    assert len(keys) == 9
+    assert len(registry.select("morning")) == 9
 
 
 def test_custom_adapter_checkin_flow():

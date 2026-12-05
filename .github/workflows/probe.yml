@@ -12,7 +12,6 @@ on:
           - qoder_cn
           - qoder_global
           - minimax
-          - lobsterai
           - seekai
           - benst
         default: workbuddy

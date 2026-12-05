@@ -70,7 +70,6 @@ jobs:
           QODER_CN_TOKEN: ${{ secrets.QODER_CN_TOKEN }}
           QODER_GLOBAL_TOKEN: ${{ secrets.QODER_GLOBAL_TOKEN }}
           MM_CREDS: ${{ secrets.MM_CREDS }}
-          LOBSTER_CREDS: ${{ secrets.LOBSTER_CREDS }}
           KK_TOKEN: ${{ secrets.KK_TOKEN }}
           CHECKIN_USERNAME: ${{ secrets.CHECKIN_USERNAME }}
           CHECKIN_PASSWORD: ${{ secrets.CHECKIN_PASSWORD }}
