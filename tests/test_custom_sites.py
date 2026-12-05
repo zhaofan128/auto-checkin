@@ -7,15 +7,17 @@ from src.platforms.newapi.custom import CustomNewApiAdapter, custom_platforms
 
 
 class FakeHttp:
-    def __init__(self, routes):
+    def __init__(self, routes, failures=()):
         self.routes = routes
+        self.failures = set(failures)
         self.calls = []
 
     def request(self, method, url, *, headers=None, json_body=None, **kwargs):
         self.calls.append((method, url, dict(headers or {}), json_body))
         for (route_method, suffix), payload in self.routes.items():
             if method == route_method and url.endswith(suffix):
-                return HttpResponse(status=200, headers={}, body=json.dumps(payload).encode())
+                status = 401 if (route_method, suffix) in self.failures else 200
+                return HttpResponse(status=status, headers={}, body=json.dumps(payload).encode())
         return HttpResponse(status=404, headers={}, body=b'{"success":false}')
 
 
@@ -31,17 +33,19 @@ def test_custom_platforms_parse_and_normalise():
             {"id": "My Site", "name": "我的中转", "base_url": "api.example.com/", "token": "t1", "user_id": 7},
             {"name": "No Token", "base_url": "https://nope.example.com"},
             {"id": "My Site", "name": "第二个", "base_url": "http://second.example.com", "token": "t2"},
+            {"name": "Password Only", "base_url": "https://pw.example.com", "username": "u", "password": "p"},
         ]
     )
     platforms = custom_platforms({"CHECKIN_CUSTOM_SITES": raw})
-    assert len(platforms) == 2
-    first, second = platforms
+    assert len(platforms) == 3
+    first, second, third = platforms
     assert first.platform == "custom_my_site"
     assert first.site.base_url == "https://api.example.com"
     assert first.site.platform_name == "我的中转"
     assert second.platform == "custom_my_site_3"
     assert second.site.base_url == "http://second.example.com"
     assert "morning" in first.accounts[0].schedule_profiles
+    assert third.site.base_url == "https://pw.example.com"
 
 
 def test_custom_adapter_uses_synced_token():
@@ -108,4 +112,77 @@ def test_custom_adapter_already_checked_in():
     assert result.points is not None
     assert result.points.current == 900
     assert not [call for call in http.calls if call[0] == "POST"]
+
+
+def test_custom_adapter_password_mode_rolls_token_and_logs_out():
+    raw = json.dumps(
+        [{
+            "id": "demo",
+            "name": "Demo",
+            "base_url": "https://demo.example.com",
+            "token": "",
+            "username": "alice",
+            "password": "secret",
+        }]
+    )
+    adapter = custom_platforms({"CHECKIN_CUSTOM_SITES": raw})[0].account_adapter("default")
+    http = FakeHttp({
+        ("POST", "/api/user/login"): {
+            "success": True,
+            "data": {"access_token": "fresh-token", "user": {"id": 42}},
+        },
+        ("GET", "/api/user/checkin"): {"success": True, "data": {"stats": {"checked_in_today": False}}},
+        ("GET", "/api/user/self"): {"success": True, "data": {"quota": 500}},
+        ("POST", "/api/user/checkin"): {"success": True, "data": {"quota_awarded": 10}},
+        ("POST", "/api/user/logout"): {"success": True},
+    })
+    ctx = SimpleNamespace(http=http, force=False, dry_run=False)
+    creds = adapter.resolve_credentials(ctx)
+    assert creds.raw == "alice"
+    assert creds.data["mode"] == "password"
+
+    result = adapter.checkin(ctx, creds)
+
+    assert result.status == "success"
+    assert result.points is not None
+    assert result.points.gained == 10
+    login = [call for call in http.calls if call[1].endswith("/api/user/login")][0]
+    assert login[3] == {"username": "alice", "password": "secret"}
+    claim = [call for call in http.calls if call[0] == "POST" and call[1].endswith("/api/user/checkin")][0]
+    assert claim[2]["Authorization"] == "Bearer fresh-token"
+    assert claim[2]["New-Api-User"] == "42"
+    assert any(call[1].endswith("/api/user/logout") for call in http.calls)
+
+
+def test_custom_adapter_falls_back_to_token_and_keeps_session():
+    raw = json.dumps(
+        [{
+            "id": "demo",
+            "name": "Demo",
+            "base_url": "https://demo.example.com",
+            "token": "captured",
+            "username": "alice",
+            "password": "secret",
+        }]
+    )
+    adapter = custom_platforms({"CHECKIN_CUSTOM_SITES": raw})[0].account_adapter("default")
+    http = FakeHttp(
+        {
+            ("POST", "/api/user/login"): {"success": False, "message": "turnstile"},
+            ("GET", "/api/user/checkin"): {"success": True, "data": {"stats": {"checked_in_today": True}}},
+            ("GET", "/api/user/self"): {"success": True, "data": {"quota": 300}},
+        },
+        failures={("POST", "/api/user/login")},
+    )
+    ctx = SimpleNamespace(http=http, force=False, dry_run=False)
+
+    result = adapter.checkin(ctx, adapter.resolve_credentials(ctx))
+
+    assert result.status == "already_checked"
+    assert result.points is not None
+    assert result.points.current == 300
+    status_call = [call for call in http.calls if call[1].endswith("/api/user/checkin")][0]
+    assert status_call[2]["Authorization"] == "Bearer captured"
+    assert not any(call[1].endswith("/api/user/logout") for call in http.calls)
+
 

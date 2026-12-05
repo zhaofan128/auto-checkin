@@ -1,7 +1,12 @@
 """Dynamic New-API sites synced from the mobile app.
 
 The app encrypts the site list into the ``CHECKIN_CUSTOM_SITES`` secret:
-``[{"id": "...", "name": "...", "base_url": "...", "token": "...", "user_id": "..."}]``
+``[{"id": "...", "name": "...", "base_url": "...", "token": "...", "user_id": "...",
+"username": "...", "password": "..."}]``.
+
+Sites with ``username`` + ``password`` use rolling-token mode: the cloud logs in
+before every run, gets a fresh token, then logs out. Token-only sites fall back
+to the token captured by the app's WebView.
 """
 
 from __future__ import annotations
@@ -11,8 +16,16 @@ import os
 import re
 from typing import Any, Mapping
 
+from src.core.errors import ApiError
 from src.platforms.base import AccountContext, Credentials
-from src.platforms.newapi.base import NewApiAdapter, NewApiPlatform, NewApiSite, _Session
+from src.platforms.newapi.base import (
+    UA,
+    NewApiAdapter,
+    NewApiPlatform,
+    NewApiSite,
+    _Session,
+)
+from src.platforms.util import as_dict, response_json
 
 CUSTOM_ENV = "CHECKIN_CUSTOM_SITES"
 MAX_SITES = 20
@@ -20,14 +33,31 @@ _SLUG_RE = re.compile(r"[^a-z0-9]+")
 
 
 class CustomNewApiAdapter(NewApiAdapter):
-    """New-API adapter whose token comes from the synced site list."""
+    """New-API adapter with optional password login (rolling token)."""
 
-    def __init__(self, site: NewApiSite, token: str, user_id: str = "") -> None:
+    def __init__(
+        self,
+        site: NewApiSite,
+        token: str,
+        user_id: str = "",
+        username: str = "",
+        password: str = "",
+    ) -> None:
         super().__init__(site)
         self._token = token
         self._user_id = user_id
+        self._username = username
+        self._password = password
+        self._password_mode = bool(username and password)
+        self._session_from_login = False
 
     def resolve_credentials(self, ctx: AccountContext) -> Credentials:
+        if self._password_mode:
+            return Credentials(
+                raw=self._username,
+                source_key=CUSTOM_ENV,
+                data={"mode": "password"},
+            )
         return Credentials(
             raw=self._token,
             source_key=CUSTOM_ENV,
@@ -35,21 +65,91 @@ class CustomNewApiAdapter(NewApiAdapter):
         )
 
     def _authenticate(self, ctx: AccountContext, creds: Credentials) -> _Session:
+        if self._password_mode:
+            try:
+                session = self._login(ctx)
+                self._session_from_login = True
+                return session
+            except ApiError:
+                if not self._token:
+                    raise
+                # Turnstile/短信验证会阻断密码登录；回退到 App 抓取的 token。
+        self._session_from_login = False
         session = _Session(token=self._token, user_id=self._user_id)
         self._last_session = session
         return session
 
+    def _login(self, ctx: AccountContext) -> _Session:
+        try:
+            response = ctx.http.request(
+                "POST",
+                self.site.base_url + "/api/user/login",
+                headers={"Content-Type": "application/json", "User-Agent": UA},
+                json_body={"username": self._username, "password": self._password},
+            )
+        except Exception as exc:  # noqa: BLE001 - fall back to the captured token
+            raise ApiError(f"{self.site.platform_name} 自动登录请求失败: {exc}") from exc
+        payload = as_dict(response_json(response))
+        data = as_dict(payload.get("data"))
+        user = as_dict(data.get("user") or data)
+        token = str(data.get("access_token") or data.get("token") or "")
+        user_id = str(user.get("id") or "")
+        cookies = "; ".join(cookie.split(";", 1)[0] for cookie in response.set_cookies)
+        if response.status != 200 or payload.get("success") is False or (not token and not cookies):
+            message = str(payload.get("message") or payload.get("msg") or "")
+            raise ApiError(
+                f"{self.site.platform_name} 自动登录失败: HTTP {response.status}"
+                + (f" {message}" if message else "")
+            )
+        session = _Session(
+            token=token or self._token,
+            cookies=cookies,
+            user_id=user_id or self._user_id,
+        )
+        self._last_session = session
+        return session
+
+    def logout(self, ctx: AccountContext) -> None:
+        """Log out password sessions so New-API session limits are not hit."""
+
+        if not (self._password_mode and self._session_from_login):
+            return
+        self._session_from_login = False
+        session = self._last_session
+        self._last_session = None
+        if session is None:
+            return
+        try:
+            self._call(ctx, "POST", self.site.base_url + "/api/user/logout", session=session)
+        except Exception:  # noqa: BLE001 - logout must never fail the check-in
+            pass
+
 
 class CustomNewApiPlatform(NewApiPlatform):
-    def __init__(self, site: NewApiSite, token: str, user_id: str = "") -> None:
+    def __init__(
+        self,
+        site: NewApiSite,
+        token: str,
+        user_id: str = "",
+        username: str = "",
+        password: str = "",
+    ) -> None:
         super().__init__(site)
         self._token = token
         self._user_id = user_id
+        self._username = username
+        self._password = password
 
     def account_adapter(self, account_id: str) -> CustomNewApiAdapter:
         if account_id != "default":
             raise KeyError(f"未知 {self.site.site_code} 账户: {account_id}")
-        return CustomNewApiAdapter(self.site, self._token, self._user_id)
+        return CustomNewApiAdapter(
+            self.site,
+            self._token,
+            self._user_id,
+            self._username,
+            self._password,
+        )
 
 
 def _slug(value: str) -> str:
@@ -83,8 +183,10 @@ def custom_platforms(env: Mapping[str, str] | None = None) -> list[CustomNewApiP
         if not isinstance(item, dict):
             continue
         token = str(item.get("token") or "").strip()
+        username = str(item.get("username") or "").strip()
+        password = str(item.get("password") or "")
         base_url = _normalise_base(str(item.get("base_url") or ""))
-        if not token or not base_url:
+        if not base_url or not (token or (username and password)):
             continue
         site_id = _slug(str(item.get("id") or item.get("name") or f"site{index + 1}"))
         code = f"custom_{site_id}"
@@ -103,6 +205,8 @@ def custom_platforms(env: Mapping[str, str] | None = None) -> list[CustomNewApiP
                 site,
                 token,
                 str(item.get("user_id") or ""),
+                username,
+                password,
             )
         )
     return platforms
