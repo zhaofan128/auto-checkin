@@ -96,7 +96,9 @@ def main(argv: list[str] | None = None) -> int:
             ensure_ascii=False,
         )
     )
-    return report.exit_code
+    # 单个站点 token 过期/接口失败属于业务结果，事件日志和 App 会展示；
+    # 不再让整条 GitHub Actions 失败并发送邮件。真正的崩溃仍会以非零退出码失败。
+    return 0
 
 
 if __name__ == "__main__":

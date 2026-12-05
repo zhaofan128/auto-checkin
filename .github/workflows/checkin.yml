@@ -123,6 +123,7 @@ jobs:
 
       - name: Run musec welfare check-in (Node + Turnstile)
         if: always()
+        continue-on-error: true
         env:
           CHECKIN_USERNAME: ${{ secrets.CHECKIN_USERNAME }}
           CHECKIN_PASSWORD: ${{ secrets.CHECKIN_PASSWORD }}
