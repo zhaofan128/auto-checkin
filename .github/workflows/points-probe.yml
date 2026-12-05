@@ -26,7 +26,11 @@ jobs:
       - name: Probe points endpoints
         env:
           WB_RT: ${{ secrets.WB_RT }}
-        run: python tools/probe_points.py
+        run: |
+          set +e
+          python tools/probe_points.py > history/points-probe.log 2>&1
+          echo "exit=$?" >> history/points-probe.log
+          cat history/points-probe.log | head -20
 
       - name: Commit probe log
         if: always()
