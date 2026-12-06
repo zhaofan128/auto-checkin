@@ -92,6 +92,7 @@ jobs:
           CHECKIN_CHATGLM_TOKEN: ${{ secrets.CHECKIN_CHATGLM_TOKEN }}
           CHECKIN_CHATGLM_REFRESH_TOKEN: ${{ secrets.CHECKIN_CHATGLM_REFRESH_TOKEN }}
           CHECKIN_CUSTOM_SITES: ${{ secrets.CHECKIN_CUSTOM_SITES }}
+          DEVICE_SYNC_KEY: ${{ secrets.DEVICE_SYNC_KEY }}
           KK_TURNSTILE_TOKEN: ${{ secrets.KK_TURNSTILE_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
           CHECKIN_GITHUB_REPO: ${{ github.repository }}
@@ -129,6 +130,9 @@ jobs:
           if [ "${INPUT_DRY_RUN:-false}" = "true" ]; then
             ARGS+=(--dry-run)
           fi
+
+          # 导出加密凭证给手机端；手机轮换后的 token 会写回 Secrets
+          node scripts/write_device_credentials.js
 
           # 星流公益需要真实浏览器且耗时较长，和 Python 平台并行跑
           xvfb-run -a node scripts/musec-checkin.js > /tmp/musec-run.log 2>&1 &
