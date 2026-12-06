@@ -216,6 +216,11 @@ async function main() {
     } catch (err) {
       lastError = err.message;
       log(`失败: ${lastError}`);
+      // 409 Conflict 通常是账号已有会话，重试只会继续冲突并拖慢整条运行
+      if (/Conflict/i.test(lastError)) {
+        log('登录冲突，不再重试');
+        break;
+      }
       if (i < MAX_ATTEMPTS) await sleep(10000 * i);
     }
   }
