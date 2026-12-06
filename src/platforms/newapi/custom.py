@@ -42,12 +42,14 @@ class CustomNewApiAdapter(NewApiAdapter):
         user_id: str = "",
         username: str = "",
         password: str = "",
+        cookies: str = "",
     ) -> None:
         super().__init__(site)
         self._token = token
         self._user_id = user_id
         self._username = username
         self._password = password
+        self._cookies = cookies
         self._password_mode = bool(username and password)
         self._session_from_login = False
 
@@ -59,9 +61,9 @@ class CustomNewApiAdapter(NewApiAdapter):
                 data={"mode": "password"},
             )
         return Credentials(
-            raw=self._token,
+            raw=self._token or self._cookies,
             source_key=CUSTOM_ENV,
-            data={"mode": "token"},
+            data={"mode": "cookie" if self._cookies and not self._token else "token"},
         )
 
     def _authenticate(self, ctx: AccountContext, creds: Credentials) -> _Session:
@@ -71,11 +73,11 @@ class CustomNewApiAdapter(NewApiAdapter):
                 self._session_from_login = True
                 return session
             except ApiError:
-                if not self._token:
+                if not self._token and not self._cookies:
                     raise
-                # Turnstile/短信验证会阻断密码登录；回退到 App 抓取的 token。
+                # Turnstile/短信验证会阻断密码登录；回退到 App 抓取的 token/Cookie。
         self._session_from_login = False
-        session = _Session(token=self._token, user_id=self._user_id)
+        session = _Session(token=self._token, cookies=self._cookies, user_id=self._user_id)
         self._last_session = session
         return session
 
@@ -133,12 +135,14 @@ class CustomNewApiPlatform(NewApiPlatform):
         user_id: str = "",
         username: str = "",
         password: str = "",
+        cookies: str = "",
     ) -> None:
         super().__init__(site)
         self._token = token
         self._user_id = user_id
         self._username = username
         self._password = password
+        self._cookies = cookies
 
     def account_adapter(self, account_id: str) -> CustomNewApiAdapter:
         if account_id != "default":
@@ -149,6 +153,7 @@ class CustomNewApiPlatform(NewApiPlatform):
             self._user_id,
             self._username,
             self._password,
+            self._cookies,
         )
 
 
@@ -183,10 +188,11 @@ def custom_platforms(env: Mapping[str, str] | None = None) -> list[CustomNewApiP
         if not isinstance(item, dict):
             continue
         token = str(item.get("token") or "").strip()
+        cookies = str(item.get("cookies") or "").strip()
         username = str(item.get("username") or "").strip()
         password = str(item.get("password") or "")
         base_url = _normalise_base(str(item.get("base_url") or ""))
-        if not base_url or not (token or (username and password)):
+        if not base_url or not (token or cookies or (username and password)):
             continue
         site_id = _slug(str(item.get("id") or item.get("name") or f"site{index + 1}"))
         code = f"custom_{site_id}"
@@ -207,6 +213,7 @@ def custom_platforms(env: Mapping[str, str] | None = None) -> list[CustomNewApiP
                 str(item.get("user_id") or ""),
                 username,
                 password,
+                cookies,
             )
         )
     return platforms
