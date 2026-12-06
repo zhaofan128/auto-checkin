@@ -1,0 +1,17 @@
+{
+  "account_key": "custom_api_hicode_me:default",
+  "account_label": "custom_api_hicode_me",
+  "generation": 0,
+  "last_checkin_status": "already_checked",
+  "last_error_type": null,
+  "last_points_current": 350000,
+  "last_points_gained": null,
+  "last_points_source": "api_unavailable",
+  "last_points_unit": "quota",
+  "last_run_id": "20261207T012529-bcbb48",
+  "last_success_at": "2026-12-06T17:26:17+00:00",
+  "platform": "custom_api_hicode_me",
+  "schema_version": 1,
+  "secret_version": null,
+  "updated_at": "2026-12-06T17:26:17+00:00"
+}
