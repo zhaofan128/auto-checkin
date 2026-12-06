@@ -7,3 +7,5 @@ __pycache__/
 !history/archive/**/run.log
 !history/archive/host-run-detailed-*.log
 .probe/
+
+node_modules/
