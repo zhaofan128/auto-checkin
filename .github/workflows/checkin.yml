@@ -72,7 +72,7 @@ jobs:
           python -m playwright install --with-deps chromium
           npm ci
 
-      - name: Run unified check-in
+      - name: Run check-ins (parallel)
         env:
           WB_RT: ${{ secrets.WB_RT }}
           TRAE_CREDS: ${{ secrets.TRAE_CREDS }}
@@ -98,6 +98,7 @@ jobs:
           CHECKIN_HISTORY_DIR: history
           CHECKIN_STATE_DIR: state
           KK_HEADLESS: '0'
+          KK_CHANNEL: chrome
           INPUT_PROFILE: ${{ inputs.profile }}
           INPUT_PLATFORMS: ${{ inputs.platforms }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
@@ -128,18 +129,17 @@ jobs:
           if [ "${INPUT_DRY_RUN:-false}" = "true" ]; then
             ARGS+=(--dry-run)
           fi
-          xvfb-run -a python -m src.main "${ARGS[@]}"
 
-      - name: Run musec welfare check-in (Node + Turnstile)
-        if: always()
-        continue-on-error: true
-        env:
-          CHECKIN_USERNAME: ${{ secrets.CHECKIN_USERNAME }}
-          CHECKIN_PASSWORD: ${{ secrets.CHECKIN_PASSWORD }}
-          CHECKIN_HISTORY_DIR: history
-          KK_HEADLESS: '0'
-          KK_CHANNEL: chrome
-        run: xvfb-run -a node scripts/musec-checkin.js
+          # 星流公益需要真实浏览器且耗时较长，和 Python 平台并行跑
+          xvfb-run -a node scripts/musec-checkin.js > /tmp/musec-run.log 2>&1 &
+          MUSEC_PID=$!
+          set +e
+          xvfb-run -a python -m src.main "${ARGS[@]}"
+          PY_CODE=$?
+          wait "$MUSEC_PID" || true
+          set -e
+          tail -20 /tmp/musec-run.log || true
+          exit "$PY_CODE"
 
       - name: Upload Turnstile screenshot on failure
         if: failure()
