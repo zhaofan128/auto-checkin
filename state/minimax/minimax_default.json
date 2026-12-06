@@ -8,10 +8,10 @@
   "last_points_gained": null,
   "last_points_source": "api_unavailable",
   "last_points_unit": "points",
-  "last_run_id": "20261207T012529-bcbb48",
-  "last_success_at": "2026-12-06T17:25:46+00:00",
+  "last_run_id": "20261207T014200-e58654",
+  "last_success_at": "2026-12-06T17:42:19+00:00",
   "platform": "minimax",
   "schema_version": 1,
   "secret_version": "2026-12-06T08:51:18Z",
-  "updated_at": "2026-12-06T17:25:46+00:00"
+  "updated_at": "2026-12-06T17:42:19+00:00"
 }
