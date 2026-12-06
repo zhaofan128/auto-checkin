@@ -98,6 +98,7 @@ jobs:
           CHECKIN_GITHUB_REPO: ${{ github.repository }}
           CHECKIN_HISTORY_DIR: history
           CHECKIN_STATE_DIR: state
+          CHECKIN_ROTATED_FILE: /tmp/rotated-secrets.json
           KK_HEADLESS: '0'
           KK_CHANNEL: chrome
           INPUT_PROFILE: ${{ inputs.profile }}
@@ -131,9 +132,6 @@ jobs:
             ARGS+=(--dry-run)
           fi
 
-          # 导出加密凭证给手机端；手机轮换后的 token 会写回 Secrets
-          node scripts/write_device_credentials.js
-
           # 星流公益需要真实浏览器且耗时较长，和 Python 平台并行跑
           xvfb-run -a node scripts/musec-checkin.js > /tmp/musec-run.log 2>&1 &
           MUSEC_PID=$!
@@ -143,6 +141,9 @@ jobs:
           wait "$MUSEC_PID" || true
           set -e
           tail -20 /tmp/musec-run.log || true
+
+          # 签到后导出：合并本次轮换出的新 token，手机拿到的永远是最新凭证
+          node scripts/write_device_credentials.js || true
           exit "$PY_CODE"
 
       - name: Upload Turnstile screenshot on failure

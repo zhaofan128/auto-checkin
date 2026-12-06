@@ -2,6 +2,7 @@
 /**
  * Encrypt the platform credentials for the Android app.
  * The app decrypts with DEVICE_SYNC_KEY and runs the same Python adapters locally.
+ * Rotated values written during this run are merged over the job's original env.
  */
 const crypto = require("crypto");
 const fs = require("fs");
@@ -12,21 +13,31 @@ if (!key) {
   process.exit(0);
 }
 
-const fields = {
-  workbuddy: process.env.WB_RT,
-  traework: process.env.TRAE_CREDS,
-  qoder_cn: process.env.QODER_CN_TOKEN,
-  qoder_global: process.env.QODER_GLOBAL_TOKEN,
-  minimax: process.env.MM_CREDS,
-  seekai: process.env.SEEKAI_TOKEN,
-  benst: process.env.BENST_TOKEN,
-  chatglm: process.env.CHECKIN_CHATGLM_TOKEN,
+const secretNames = {
+  workbuddy: "WB_RT",
+  traework: "TRAE_CREDS",
+  qoder_cn: "QODER_CN_TOKEN",
+  qoder_global: "QODER_GLOBAL_TOKEN",
+  minimax: "MM_CREDS",
+  seekai: "SEEKAI_TOKEN",
+  benst: "BENST_TOKEN",
+  chatglm: "CHECKIN_CHATGLM_TOKEN",
 };
 
+let rotated = {};
+const rotatedPath = (process.env.CHECKIN_ROTATED_FILE || "").trim();
+if (rotatedPath && fs.existsSync(rotatedPath)) {
+  try {
+    rotated = JSON.parse(fs.readFileSync(rotatedPath, "utf8"));
+  } catch (err) {
+    rotated = {};
+  }
+}
+
 const payload = {};
-for (const [name, value] of Object.entries(fields)) {
-  const clean = String(value || "").trim();
-  if (clean) payload[name] = clean;
+for (const [name, secret] of Object.entries(secretNames)) {
+  const value = String(rotated[secret] || process.env[secret] || "").trim();
+  if (value) payload[name] = value;
 }
 
 const salt = crypto.randomBytes(16);

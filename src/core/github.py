@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+from pathlib import Path
 
 from .errors import SecretWritebackUnavailable
 
@@ -28,6 +29,7 @@ class GhCliGitHubSecrets:
         self.token = token
         self.gh_binary = gh_binary
         self.timeout_s = timeout_s
+        self.rotated_path = os.environ.get("CHECKIN_ROTATED_FILE") or ""
 
     def _env(self) -> dict[str, str]:
         env = dict(os.environ)
@@ -64,7 +66,23 @@ class GhCliGitHubSecrets:
         )
         if result is None or result.returncode != 0:
             raise SecretWritebackUnavailable(f"写入 Secret {name} 失败")
+        self._record_rotation(name, value)
         return self.get_secret_updated_at(name)
+
+    def _record_rotation(self, name: str, value: str) -> None:
+        """Keep a local copy so the device credential export uses the new value."""
+        if not self.rotated_path:
+            return
+        try:
+            path = Path(self.rotated_path)
+            payload: dict[str, str] = {}
+            if path.exists():
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            payload[name] = value
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        except Exception:  # noqa: BLE001 - rotation export must never break a run
+            pass
 
     def get_secret_updated_at(self, name: str) -> str | None:
         result = self._run(["api", f"repos/{self.repo}/actions/secrets"])
