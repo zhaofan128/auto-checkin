@@ -4,14 +4,14 @@
   "generation": 0,
   "last_checkin_status": "already_checked",
   "last_error_type": null,
-  "last_points_current": 44950000,
+  "last_points_current": 35000000,
   "last_points_gained": null,
   "last_points_source": "api_unavailable",
   "last_points_unit": "quota",
-  "last_run_id": "20261207T014200-e58654",
-  "last_success_at": "2026-12-06T17:42:25+00:00",
+  "last_run_id": "20261207T113844-2228df",
+  "last_success_at": "2026-12-07T03:39:09+00:00",
   "platform": "custom_api_asterly_asia",
   "schema_version": 1,
   "secret_version": null,
-  "updated_at": "2026-12-06T17:42:25+00:00"
+  "updated_at": "2026-12-07T03:39:09+00:00"
 }

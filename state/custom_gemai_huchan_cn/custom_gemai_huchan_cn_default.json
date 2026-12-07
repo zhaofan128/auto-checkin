@@ -1,0 +1,17 @@
+{
+  "account_key": "custom_gemai_huchan_cn:default",
+  "account_label": "custom_gemai_huchan_cn",
+  "generation": 0,
+  "last_checkin_status": "already_checked",
+  "last_error_type": null,
+  "last_points_current": 0,
+  "last_points_gained": null,
+  "last_points_source": "api_unavailable",
+  "last_points_unit": "quota",
+  "last_run_id": "20261207T113844-2228df",
+  "last_success_at": "2026-12-07T03:39:21+00:00",
+  "platform": "custom_gemai_huchan_cn",
+  "schema_version": 1,
+  "secret_version": null,
+  "updated_at": "2026-12-07T03:39:21+00:00"
+}
