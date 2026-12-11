@@ -1,17 +1,17 @@
 {
   "account_key": "qoder:cn",
   "account_label": "qoder-cn",
-  "generation": 94,
+  "generation": 95,
   "last_checkin_status": "skipped",
   "last_error_type": null,
   "last_points_current": 700.0,
   "last_points_gained": null,
   "last_points_source": "api_unavailable",
   "last_points_unit": "credits",
-  "last_run_id": "20261212T002254-529742",
+  "last_run_id": "20261212T021023-3886bc",
   "last_success_at": null,
   "platform": "qoder_cn",
   "schema_version": 1,
-  "secret_version": "2026-12-11T16:23:13Z",
-  "updated_at": "2026-12-11T16:23:15+00:00"
+  "secret_version": "2026-12-11T18:10:27Z",
+  "updated_at": "2026-12-11T18:10:28+00:00"
 }
