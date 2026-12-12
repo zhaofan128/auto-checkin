@@ -1,17 +1,17 @@
 {
   "account_key": "minimax:default",
   "account_label": "minimax",
-  "generation": 24,
+  "generation": 25,
   "last_checkin_status": "already_checked",
   "last_error_type": null,
   "last_points_current": null,
   "last_points_gained": null,
   "last_points_source": "api_unavailable",
   "last_points_unit": "points",
-  "last_run_id": "20261212T061727-bacc48",
-  "last_success_at": "2026-12-11T22:17:46+00:00",
+  "last_run_id": "20261212T195330-5895ab",
+  "last_success_at": "2026-12-12T11:53:49+00:00",
   "platform": "minimax",
   "schema_version": 1,
-  "secret_version": "2026-12-11T11:38:28Z",
-  "updated_at": "2026-12-11T22:17:46+00:00"
+  "secret_version": "2026-12-12T11:53:48Z",
+  "updated_at": "2026-12-12T11:53:49+00:00"
 }
