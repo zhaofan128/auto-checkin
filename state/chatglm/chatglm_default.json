@@ -8,10 +8,10 @@
   "last_points_gained": null,
   "last_points_source": "api_field",
   "last_points_unit": "积分",
-  "last_run_id": "20261212T195330-5895ab",
-  "last_success_at": "2026-12-12T11:54:10+00:00",
+  "last_run_id": "20261212T233550-2a9c6b",
+  "last_success_at": "2026-12-12T15:36:24+00:00",
   "platform": "chatglm",
   "schema_version": 1,
   "secret_version": "2026-12-11T16:24:08Z",
-  "updated_at": "2026-12-12T11:54:10+00:00"
+  "updated_at": "2026-12-12T15:36:24+00:00"
 }
