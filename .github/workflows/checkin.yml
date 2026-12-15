@@ -156,9 +156,13 @@ jobs:
 
       - name: Commit logs and state
         if: always()
+        env:
+          GIT_MERGE_AUTOEDIT: no
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # 追加型日志用 union 合并，手机端写回记录时不会和云端互相覆盖
+          git config merge.union.driver "git merge-file --union %A %O %B"
           SUMMARY="$(cat history/last-summary.txt 2>/dev/null || true)"
           touch history/musec.log
           git add history/run.log history/events.jsonl history/last-summary.txt history/musec.log state
@@ -168,7 +172,7 @@ jobs:
           fi
           git commit -m "checkin $(date -u +'%Y-%m-%dT%H:%MZ') ${SUMMARY}"
           for attempt in 1 2 3; do
-            if git pull --no-rebase -X union origin main && git push; then
+            if git pull --no-rebase origin main && git push; then
               echo "logs pushed on attempt ${attempt}"
               exit 0
             fi

@@ -1,0 +1,3 @@
+history/run.log merge=union
+history/events.jsonl merge=union
+history/musec.log merge=union
