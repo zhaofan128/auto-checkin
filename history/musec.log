@@ -108,3 +108,5 @@
 2026-12-15T20:19:53.311Z | 星流公益 | failed | 登录失败: Conflict
 2026-12-15T21:41:26.400Z | 星流公益 | failed | 登录失败: Conflict
 2026-12-16T01:28:24.283Z | 星流公益 | failed | 登录失败: Conflict
+2026-12-16T08:29:03.711Z | 星流公益 | failed | Unexpected token '<', "<html>
+<h"... is not valid JSON
