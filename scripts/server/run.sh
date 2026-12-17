@@ -14,6 +14,11 @@ fi
 
 PROFILE="${1:-manual}"
 REPO="${CHECKIN_GITHUB_REPO:-zhaofan128/auto-checkin}"
+
+if [ -z "${DEVICE_SYNC_KEY:-}" ]; then
+  echo "$(date -Is) DEVICE_SYNC_KEY 未配置，跳过本次运行" >&2
+  exit 3
+fi
 export CHECKIN_HISTORY_DIR="$ROOT/history"
 export CHECKIN_STATE_DIR="$ROOT/state"
 export CHECKIN_GITHUB_REPO="$REPO"
