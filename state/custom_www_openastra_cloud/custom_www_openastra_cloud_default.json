@@ -2,16 +2,16 @@
   "account_key": "custom_www_openastra_cloud:default",
   "account_label": "custom_www_openastra_cloud",
   "generation": 0,
-  "last_checkin_status": "success",
+  "last_checkin_status": "already_checked",
   "last_error_type": null,
   "last_points_current": 14892610,
-  "last_points_gained": 4730190,
-  "last_points_source": "api_field",
+  "last_points_gained": null,
+  "last_points_source": "api_unavailable",
   "last_points_unit": "quota",
-  "last_run_id": "20261217T001516-08d905",
-  "last_success_at": "2026-12-16T16:15:55+00:00",
+  "last_run_id": "20261217T103459-6c1232",
+  "last_success_at": "2026-12-17T02:35:42+00:00",
   "platform": "custom_www_openastra_cloud",
   "schema_version": 1,
   "secret_version": null,
-  "updated_at": "2026-12-16T16:15:55+00:00"
+  "updated_at": "2026-12-17T02:35:42+00:00"
 }

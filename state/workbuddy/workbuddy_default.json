@@ -1,17 +1,17 @@
 {
   "account_key": "workbuddy:default",
   "account_label": "workbuddy",
-  "generation": 99,
-  "last_checkin_status": "success",
+  "generation": 100,
+  "last_checkin_status": "already_checked",
   "last_error_type": null,
-  "last_points_current": 5900,
-  "last_points_gained": 100,
-  "last_points_source": "api_field",
+  "last_points_current": 6000,
+  "last_points_gained": null,
+  "last_points_source": "api_unavailable",
   "last_points_unit": "积分",
-  "last_run_id": "20261217T001516-08d905",
-  "last_success_at": "2026-12-16T16:15:26+00:00",
+  "last_run_id": "20261217T103459-6c1232",
+  "last_success_at": "2026-12-17T02:35:08+00:00",
   "platform": "workbuddy",
   "schema_version": 1,
-  "secret_version": "2026-12-16T16:15:20Z",
-  "updated_at": "2026-12-16T16:15:26+00:00"
+  "secret_version": "2026-12-17T02:35:03Z",
+  "updated_at": "2026-12-17T02:35:08+00:00"
 }
