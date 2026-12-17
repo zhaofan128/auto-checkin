@@ -22,6 +22,11 @@ const secretNames = {
   seekai: "SEEKAI_TOKEN",
   benst: "BENST_TOKEN",
   chatglm: "CHECKIN_CHATGLM_TOKEN",
+  chatglm_refresh: "CHECKIN_CHATGLM_REFRESH_TOKEN",
+  seekai_turnstile: "SEEKAI_TURNSTILE_TOKEN",
+  custom_sites: "CHECKIN_CUSTOM_SITES",
+  musec_username: "CHECKIN_USERNAME",
+  musec_password: "CHECKIN_PASSWORD",
 };
 
 let rotated = {};

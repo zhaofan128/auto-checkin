@@ -9,3 +9,6 @@ __pycache__/
 .probe/
 
 node_modules/
+
+.runtime/
+.venv/
