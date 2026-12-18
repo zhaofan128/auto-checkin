@@ -2,16 +2,16 @@
   "account_key": "benst:default",
   "account_label": "benst",
   "generation": 0,
-  "last_checkin_status": "already_checked",
+  "last_checkin_status": "success",
   "last_error_type": null,
-  "last_points_current": 7264380,
-  "last_points_gained": null,
-  "last_points_source": "api_unavailable",
+  "last_points_current": 7655381,
+  "last_points_gained": 391001,
+  "last_points_source": "api_field",
   "last_points_unit": "quota",
-  "last_run_id": "20261218T193246-7738e0",
-  "last_success_at": "2026-12-18T11:33:05+00:00",
+  "last_run_id": "20261219T054733-853c64",
+  "last_success_at": "2026-12-18T21:47:36+00:00",
   "platform": "benst",
   "schema_version": 1,
   "secret_version": null,
-  "updated_at": "2026-12-18T11:33:05+00:00"
+  "updated_at": "2026-12-18T21:47:36+00:00"
 }
