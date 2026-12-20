@@ -187,6 +187,8 @@ def custom_platforms(env: Mapping[str, str] | None = None) -> list[CustomNewApiP
     for index, item in enumerate(items[:MAX_SITES]):
         if not isinstance(item, dict):
             continue
+        if str(item.get("vendor") or "").strip().lower() == "sub2api":
+            continue
         token = str(item.get("token") or "").strip()
         cookies = str(item.get("cookies") or "").strip()
         username = str(item.get("username") or "").strip()

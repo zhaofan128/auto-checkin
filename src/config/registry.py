@@ -13,6 +13,7 @@ from src.platforms.minimax import minimax_platform
 from src.platforms.newapi import newapi_platforms
 from src.platforms.newapi.custom import custom_platforms
 from src.platforms.qoder import qoder_platform
+from src.platforms.sub2api import custom_sub2api_platforms
 from src.platforms.traework import traework_platform
 from src.platforms.workbuddy import workbuddy_platform
 
@@ -68,6 +69,7 @@ def build_default_registry() -> PlatformRegistry:
         minimax_platform(),
         *newapi_platforms(),
         *custom_platforms(),
+        *custom_sub2api_platforms(),
         chatglm_platform(),
     ]
     return PlatformRegistry(adapters)
