@@ -181,3 +181,7 @@
 2026-12-25T22:56:19.622Z | 星流公益 | failed | 登录 Turnstile 验证超时
 2026-12-26T02:26:37.584Z | 星流公益 | failed | 登录 Turnstile 验证超时
 2026-12-26T18:13:48.248Z | 星流公益 | failed | 登录 Turnstile 验证超时
+2026-12-26T22:37:37.363Z | 星流公益 | failed | page.goto: net::ERR_TIMED_OUT at https://ai.musecz.xyz/login
+Call log:
+  - navigating to "https://ai.musecz.xyz/login", waiting until "domcontentloaded"
+
